@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); font-size: 13px; }
-button, textarea, input { font: inherit; color: inherit; }
+button, textarea, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .5; cursor: wait; }
 :focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
@@ -73,8 +73,8 @@ legend, label { font-size: 12px; color: #d9dfe8; display: block; font-weight: 65
 .platform-symbol.forge { background: #353248; color: #c5bafb; }
 .selection-mark { width: 6px; height: 6px; border-radius: 50%; margin-left: auto; background: var(--mint); visibility: hidden; }
 [aria-pressed=true] .selection-mark { visibility: visible; }
-input, .prompt-wrap { width: 100%; border: 1px solid #333944; border-radius: 7px; background: #111419; }
-input { height: 37px; padding: 0 10px; margin-bottom: 15px; }
+input, select, .prompt-wrap { width: 100%; border: 1px solid #333944; border-radius: 7px; background: #111419; }
+input, select { height: 37px; padding: 0 10px; margin-bottom: 15px; }
 .prompt-wrap { overflow: hidden; position: relative; }
 .prompt-wrap:focus-within { border-color: #6fc29d; }
 #prompt { resize: vertical; display: block; width: 100%; min-height: 96px; height: 106px; padding: 10px 10px 23px; background: transparent; border: 0; color: #d6dce5; line-height: 1.55; outline: 0; }
@@ -156,3 +156,13 @@ dialog p { color: #b1bdcc; line-height: 1.6; }
 @media (max-width: 1080px) { .workspace { grid-template-columns: 286px minmax(0, 1fr); } .project-body { grid-template-columns: 174px minmax(0, 1fr); } }
 @media (max-width: 790px) { .main { padding: 18px 15px 0; } .topbar { padding: 0 15px; } .workspace { grid-template-columns: 1fr; } .intro-content { padding: 20px; } .hero-art { opacity: .48; } }
 @media (max-width: 475px) { .workspace-label, .header-divider { display: none; } .topbar { gap: 6px; } .header-actions { gap: 4px; } .header-actions .button { padding: 0 7px; font-size: 11px; } .intro { height: 152px; } .intro p { font-size: 12px; } .project-body { grid-template-columns: 115px minmax(0, 1fr); } .project-heading { gap: 5px; padding: 0 8px; } .editor-status { gap: 7px; } .line-numbers { width: 28px; padding-left: 3px; padding-right: 5px; } }
+
+.version-badge { color: var(--muted); background: #20262f; border-color: #373e49; }
+.jar-download { background: #1d2f29; border-color: #335847; color: #a2efcd; }
+.jar-download:hover { background: #28483a; }
+@media (max-width: 475px) {
+  .console-header { padding: 0 4px; gap: 1px; }
+  .console-header .button { padding: 0 4px; font-size: 10px; gap: 3px; }
+  .console-header .button svg { width: 12px; }
+  .console-toggle { font-size: 10px; gap: 3px; padding: 0 2px; }
+}

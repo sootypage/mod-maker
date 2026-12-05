@@ -1,6 +1,6 @@
 # Mod Maker
 
-A browser workspace for creating Minecraft Java Edition mods and Paper plugins. It targets Minecraft 1.21.1 for Paper, Fabric, NeoForge, and Forge.
+A browser workspace for creating Minecraft Java Edition mods and Paper plugins. The version picker lists stable Java Edition releases. The bundled mods target 1.21.1. The Plugins starter covers the 1.17–1.21 release families using Paper. Other targets require free-form AI generation, and loader availability depends on the selected release.
 
 ## Run the website
 
@@ -14,4 +14,8 @@ For free-form generation and revisions, set `OPENAI_API_KEY` in the server envir
 
 Export and extract the source ZIP. Use JDK 21 and Gradle 8.12, then run `gradle build` from the extracted directory. The JAR is in `build/libs/`. The exported README covers the install location.
 
-The browser's build log reports source generation and file checks. Gradle compiles the project locally. Review generated source and build scripts before running them. The workspace uses the current browser's local storage for one project. Export a ZIP to keep a copy.
+The workspace can also compile and stream Gradle logs using **Build JAR**. Download the resulting JAR, then use **Rebuild JAR** after editing or generating an update. Downloads represent the exact source snapshot that was built.
+
+The server requires Docker and a local Gradle builder image. A plain `gradle:8.12-jdk21` image can compile projects with no external dependencies. To prepare a dependency cache for Minecraft projects, run `node prepare-builder.mjs paper:1.21.1` and start the server with `MOD_MAKER_BUILD_IMAGE=mod-maker-builder:local npm start`. You can supply multiple targets such as `paper:1.21.1 fabric forge neoforge`; each must be a supported starter. The image preparation step needs HTTPS access to the selected project's dependency repositories. Use an image with the Gradle and JDK versions required by the project for other toolchains. A cache image can expose any files baked into it to build jobs, so only include trusted build tools and public dependencies.
+
+Browser builds run offline in a short-lived container. Uncached dependencies require a refreshed image or a local Gradle build of the exported sources. Review generated source and build scripts before running them. The workspace uses the current browser's local storage for one project. Export a ZIP to keep a copy.

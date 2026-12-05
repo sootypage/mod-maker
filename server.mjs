@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { platforms, starter } from './projects.mjs';
+import { defaultVersion, gameVersions, platforms, starter, supportsStarter } from './projects.mjs';
+import { buildJar } from './builder.mjs';
 
 const port = Number(process.env.PORT || 3000);
 const apiKey = process.env.OPENAI_API_KEY;
@@ -44,19 +45,20 @@ async function readJson(request) {
   catch { throw errors('Invalid JSON request.'); }
 }
 
-async function generate({ platform, name, prompt, files }, response) {
-  if (!Object.hasOwn(platforms, platform) || typeof name !== 'string' || !name.trim() || name.length > 60 ||
+async function generate({ platform, name, prompt, files, version = defaultVersion }, response) {
+  if (!gameVersions.includes(version) || !Object.hasOwn(platforms, platform) || typeof name !== 'string' || !name.trim() || name.length > 60 ||
       typeof prompt !== 'string' || !prompt.trim() || prompt.length > 6000) {
     throw errors('Select a platform and enter a project name and prompt.');
   }
   if (files) validFiles(files);
-  const template = starter(platform, name.trim());
+  const template = supportsStarter(platform, version) ? starter(platform, name.trim(), undefined, version) : undefined;
+  if (!apiKey && !template) throw errors('Starter mode does not include this platform and version. Connect AI to generate for this target.');
   response.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' });
   const send = (data) => { if (!response.destroyed) response.write(JSON.stringify(data) + '\n'); };
   const controller = new AbortController();
   response.on('close', () => controller.abort());
   try {
-    send({ type: 'log', message: 'Preparing ' + platforms[platform] + ' for Minecraft 1.21.1.' });
+    send({ type: 'log', message: 'Preparing ' + platforms[platform] + ' for Minecraft ' + version + '.' });
     let result;
     if (apiKey) {
       send({ type: 'log', message: 'Sending project context and request to the AI.' });
@@ -66,8 +68,8 @@ async function generate({ platform, name, prompt, files }, response) {
         headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model,
-          instructions: 'Generate or revise Java 21 Minecraft 1.21.1 projects for the selected platform. Implement the requested gameplay using correct platform APIs. Keep the build configuration and metadata compatible, adding files where necessary. Return the complete file tree, including unchanged files in revisions, with relative paths and text contents. Do not add secrets or remote execution features. Explain build or installation details in README.md.',
-          input: JSON.stringify({ platform: platforms[platform], name, request: prompt, currentProject: files || template }),
+          instructions: 'Generate or revise Minecraft Java Edition projects for the exact requested game version and platform. Match its required Java version, loader, mappings, and dependency coordinates. Use a Gradle 8.12-compatible build when the target supports it. For Plugins use Paper or a compatible Bukkit API supported by that Minecraft version. Implement the requested gameplay using correct platform APIs. Keep the build configuration and metadata compatible, adding files where necessary. Return the complete file tree, including unchanged files in revisions, with relative paths and text contents. Do not add secrets or remote execution features. Explain build or installation details in README.md.',
+          input: JSON.stringify({ platform: platforms[platform], minecraftVersion: version, name, request: prompt, currentProject: files || template }),
           text: { format: { type: 'json_schema', name: 'minecraft_project', strict: true, schema: {
             type: 'object', additionalProperties: false, required: ['files'],
             properties: { files: { type: 'array', items: { type: 'object', additionalProperties: false,
@@ -91,7 +93,7 @@ async function generate({ platform, name, prompt, files }, response) {
         if (!message || !java) throw new Error('Starter mode can update a welcome message. Put the new message in quotes, or connect AI for other changes.');
         result = { ...files, [java]: files[java].replace(pattern, (_, call) => call + JSON.stringify(message)) };
       } else {
-        result = starter(platform, name.trim(), message);
+        result = starter(platform, name.trim(), message, version);
       }
       send({ type: 'log', message: 'Using the welcome-message starter.' });
     }
@@ -142,14 +144,18 @@ createServer(async (request, response) => {
     } else if (request.method === 'GET' && path === '/api/status') {
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       response.end(JSON.stringify({ ai: Boolean(apiKey) }));
-    } else if (request.method === 'POST' && (path === '/api/generate' || path === '/api/export')) {
+    } else if (request.method === 'POST' && (path === '/api/generate' || path === '/api/export' || path === '/api/build')) {
       if (request.headers['sec-fetch-site'] === 'cross-site' || !request.headers['content-type']?.startsWith('application/json')) {
         throw errors('Use the workspace to submit this request.', 415);
       }
       const body = await readJson(request);
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw errors('Expected a JSON object.');
       if (path === '/api/generate') await generate(body, response);
-      else {
+      else if (path === '/api/build') {
+        const files = validFiles(body.files);
+        if (!files['build.gradle'] && !files['build.gradle.kts']) throw errors('Add a Gradle build file before building.');
+        await buildJar(files, response);
+      } else {
         const zip = await archive(validFiles(body.files));
         response.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': 'attachment; filename="mod-project.zip"' });
         response.end(zip);

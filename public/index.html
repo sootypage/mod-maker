@@ -41,6 +41,8 @@
             <legend>Platform</legend>
             <div class="platforms" id="platforms"></div>
           </fieldset>
+          <label for="game-version">Minecraft version</label>
+          <select id="game-version"></select>
           <label for="project-name">Project name</label>
           <input id="project-name" maxlength="60" required value="WelcomeMod" spellcheck="false" autocomplete="off">
           <label for="prompt">What should your mod do?</label>
@@ -50,14 +52,15 @@
           </div>
           <div class="ideas"><span>Try an idea</span><div id="ideas"></div></div>
           <button class="button generate" type="submit" id="generate"><span data-icon="sparkles"></span><span id="generate-label">Generate project</span><span class="generate-arrow" data-icon="arrow"></span></button>
-          <div class="form-footer"><span class="status-dot"></span><span id="mode">Starter mode</span><span class="form-spacer"></span>Minecraft 1.21.1</div>
+          <div class="form-footer"><span class="status-dot"></span><span id="mode">Starter mode</span><span class="form-spacer"></span><span id="starter-target">Minecraft 1.21.1</span></div>
         </form>
       </aside>
 
       <section class="panel project-panel" aria-label="Project workspace">
         <div class="panel-heading project-heading">
           <span class="heading-icon" data-icon="folder"></span><h2 id="project-heading">WelcomeMod</h2>
-          <span id="project-platform" class="platform-badge">Paper</span>
+          <span id="project-platform" class="platform-badge">Plugins</span>
+          <span id="project-version" class="platform-badge version-badge">1.21.1</span>
           <span class="form-spacer"></span>
           <button id="new-project" type="button" class="button subtle small"><span data-icon="plus"></span> New project</button>
         </div>
@@ -83,6 +86,8 @@
           <div class="console-header">
             <button type="button" class="console-toggle" id="toggle-console" aria-expanded="true"><span data-icon="terminal"></span> Build log <span id="log-count" class="log-count">2</span></button>
             <span class="form-spacer"></span><button type="button" class="button subtle small" id="check-project"><span data-icon="check"></span> Check files</button>
+            <button type="button" class="button subtle small" id="build-jar"><span data-icon="cube"></span><span id="build-label">Build JAR</span></button>
+            <button type="button" class="button small jar-download" id="download-jar" hidden><span data-icon="download"></span> Download JAR</button>
             <button type="button" class="icon-button" id="clear-log" aria-label="Clear log" title="Clear log" data-icon="trash"></button>
           </div>
           <div class="console-body" id="log" role="log" aria-label="Build log"></div>
@@ -96,7 +101,7 @@
     <div class="dialog-heading"><h2>Workspace guide</h2><button class="icon-button" data-close aria-label="Close guide" data-icon="x"></button></div>
     <p>Pick a platform, name your project, and describe what you want it to do. Open a file in the explorer to edit it. Edits are saved in this browser.</p>
     <p>When AI is connected, select <strong>Generate update</strong> to send your current files and change request together. Starter mode creates a welcome-message project and supports updates with messages in quotes.</p>
-    <p><strong>Check files</strong> checks the project structure. To compile a JAR, export the ZIP, extract it, and run <code>gradle build</code> with JDK 21 and Gradle 8.12. Follow the exported README to install it.</p>
+    <p><strong>Check files</strong> checks the project structure. Use <strong>Build JAR</strong> to compile your project, then download it. After edits, use <strong>Rebuild JAR</strong>. If the builder is missing dependencies, export the ZIP and follow the project README to compile it locally.</p>
     <p>To connect AI, set <code>OPENAI_API_KEY</code> on the server and restart it. Review generated code before running it.</p>
   </dialog>
   <dialog id="file-dialog">

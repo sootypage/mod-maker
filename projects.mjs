@@ -1,16 +1,41 @@
 export const platforms = {
-  paper: 'Paper',
+  paper: 'Plugins',
   fabric: 'Fabric',
   neoforge: 'NeoForge',
   forge: 'Forge'
 };
+
+// Java Edition release IDs from the PrismarineJS minecraft-data protocol catalog.
+export const defaultVersion = '1.21.1';
+export const gameVersions = [
+  '26.3', '26.2', '26.1.2', '26.1.1', '26.1', '1.21.11', '1.21.10', '1.21.9', '1.21.8',
+  '1.21.7', '1.21.6', '1.21.5', '1.21.4', '1.21.3', '1.21.2', '1.21.1', '1.21', '1.20.6',
+  '1.20.5', '1.20.4', '1.20.3', '1.20.2', '1.20.1', '1.20', '1.19.4', '1.19.3', '1.19.2',
+  '1.19.1', '1.19', '1.18.2', '1.18.1', '1.18', '1.17.1', '1.17', '1.16.5', '1.16.4',
+  '1.16.3', '1.16.2', '1.16.1', '1.16', '1.15.2', '1.15.1', '1.15', '1.14.4', '1.14.3',
+  '1.14.2', '1.14.1', '1.14', '1.13.2', '1.13.1', '1.13', '1.12.2', '1.12.1', '1.12',
+  '1.11.2', '1.11.1', '1.11', '1.10.2', '1.10.1', '1.10', '1.9.4', '1.9.3', '1.9.2',
+  '1.9.1', '1.9', '1.8.9', '1.8.8', '1.8.7', '1.8.6', '1.8.5', '1.8.4', '1.8.3',
+  '1.8.2', '1.8.1', '1.8', '1.7.10', '1.7.9', '1.7.8', '1.7.7', '1.7.6', '1.7.5',
+  '1.7.4', '1.7.3', '1.7.2', '1.6.4', '1.6.2', '1.6.1', '1.5.2', '1.5.1', '1.5',
+  '1.4.7', '1.4.6', '1.4.5', '1.4.4', '1.4.2', '1.3.2', '1.3.1', '1.2.5', '1.2.4',
+  '1.2.3', '1.2.2', '1.2.1', '1.1', '1.0.0',
+];
+
+export function supportsStarter(platform, version) {
+  return version === defaultVersion || (platform === 'paper' && /^1\.(17|18|19|20|21)(?:\.\d+)?$/.test(version));
+}
 
 const nameAsClass = (name) => {
   const title = name.match(/[a-z0-9]+/gi)?.map((word) => word[0].toUpperCase() + word.slice(1)).join('') || 'MyMod';
   return /^[0-9]/.test(title) ? 'Mod' + title : title;
 };
 
-export function starter(platform, name, existingMessage = 'Welcome to the server!') {
+export function starter(platform, name, existingMessage = 'Welcome to the server!', version = defaultVersion) {
+  if (!supportsStarter(platform, version)) throw new Error('Starter mode does not include this platform and version. Connect AI to generate for this target.');
+  const javaVersion = /^1\.(17)(?:\.|$)/.test(version) ? 16 :
+    /^1\.(18|19)(?:\.|$)/.test(version) || /^1\.20(?:\.[1-4])?$/.test(version) ? 17 : 21;
+  const apiVersion = Number(version.split('.')[1]) < 21 && javaVersion < 21 ? version.split('.').slice(0, 2).join('.') : version;
   const main = nameAsClass(name);
   const id = main.toLowerCase().slice(0, 48).padEnd(2, 'x');
   const pkg = 'dev.modmaker.generated.m' + id;
@@ -46,7 +71,7 @@ public final class ${main} extends JavaPlugin implements Listener {
     files[resource + 'plugin.yml'] = `name: ${main}
 version: '1.0.0'
 main: ${pkg}.${main}
-api-version: '1.21'
+api-version: '${apiVersion}'
 description: Sends a welcome message when a player joins.
 `;
     build = `plugins { id 'java' }
@@ -54,7 +79,7 @@ repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
 }
-dependencies { compileOnly 'io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT' }
+dependencies { compileOnly 'io.papermc.paper:paper-api:${version}-R0.1-SNAPSHOT' }
 `;
   } else if (platform === 'fabric') {
     files[javaPath] = `package ${pkg};
@@ -151,12 +176,13 @@ tasks.named('jar').configure { finalizedBy 'reobfJar' }
   files['build.gradle'] = build + `\ngroup = 'dev.modmaker'
 version = '1.0.0'
 java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+tasks.withType(JavaCompile).configureEach { options.release = ${javaVersion} }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 `;
   files['settings.gradle'] = settings;
   files['README.md'] = `# ${name}
 
-${platforms[platform]} project for Minecraft 1.21.1. Requires JDK 21 and Gradle 8.12.
+${platform === 'paper' ? 'Paper plugin' : platforms[platform] + ' mod'} for Minecraft ${version}. Build with JDK 21 and Gradle 8.12.
 
 Run \`gradle build\` from this directory. The JAR will be in \`build/libs/\`.
 Copy it to the ${platform === 'paper' ? 'plugins' : 'mods'} directory of a compatible Minecraft installation. Fabric also requires Fabric API.
