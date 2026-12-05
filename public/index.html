@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101216">
+  <title>Mod Maker — Minecraft mod workspace</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Mod Maker home"><span class="brand-icon" data-icon="cube"></span>Mod<span>Maker</span></a>
+    <span class="header-divider"></span>
+    <span class="workspace-label"><span data-icon="layout"></span> Workspace</span>
+    <div class="header-actions">
+      <button type="button" class="button subtle" id="guide-button"><span data-icon="book"></span> Guide</button>
+      <button type="button" class="button export" id="export"><span data-icon="download"></span> Export project</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="intro">
+      <div class="intro-content">
+        <div class="eyebrow"><span data-icon="blocks"></span> MINECRAFT MOD STUDIO</div>
+        <h1>Make your next <em>mod.</em></h1>
+        <p>Describe an idea, generate a project, and make it yours in the editor.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="pixel pixel-a"></div><div class="pixel pixel-b"></div><div class="pixel pixel-c"></div><div class="pixel pixel-d"></div>
+        <div class="hero-cube"><span class="face top"></span><span class="face left"></span><span class="face right"></span><span class="cube-detail"></span></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <aside class="panel prompt-panel">
+        <div class="panel-heading"><span class="heading-icon" data-icon="sparkles"></span><h2>Generate project</h2></div>
+        <form id="prompt-form">
+          <fieldset>
+            <legend>Platform</legend>
+            <div class="platforms" id="platforms"></div>
+          </fieldset>
+          <label for="project-name">Project name</label>
+          <input id="project-name" maxlength="60" required value="WelcomeMod" spellcheck="false" autocomplete="off">
+          <label for="prompt">What should your mod do?</label>
+          <div class="prompt-wrap">
+            <textarea id="prompt" maxlength="6000" required placeholder="Describe a feature or the changes you want to make…">Send a friendly welcome message when a player joins the server.</textarea>
+            <span id="prompt-count" class="prompt-count"></span>
+          </div>
+          <div class="ideas"><span>Try an idea</span><div id="ideas"></div></div>
+          <button class="button generate" type="submit" id="generate"><span data-icon="sparkles"></span><span id="generate-label">Generate project</span><span class="generate-arrow" data-icon="arrow"></span></button>
+          <div class="form-footer"><span class="status-dot"></span><span id="mode">Starter mode</span><span class="form-spacer"></span>Minecraft 1.21.1</div>
+        </form>
+      </aside>
+
+      <section class="panel project-panel" aria-label="Project workspace">
+        <div class="panel-heading project-heading">
+          <span class="heading-icon" data-icon="folder"></span><h2 id="project-heading">WelcomeMod</h2>
+          <span id="project-platform" class="platform-badge">Paper</span>
+          <span class="form-spacer"></span>
+          <button id="new-project" type="button" class="button subtle small"><span data-icon="plus"></span> New project</button>
+        </div>
+        <div class="project-body">
+          <aside class="explorer">
+            <div class="explorer-heading"><span>EXPLORER</span><button type="button" class="icon-button" id="add-file" aria-label="Add file" title="Add file" data-icon="file-plus"></button></div>
+            <div id="tree" class="tree"></div>
+          </aside>
+          <div class="editor">
+            <div class="tabs" id="tabs"></div>
+            <div id="breadcrumb" class="breadcrumbs"></div>
+            <div class="code-stage" id="code-stage">
+              <div class="line-numbers" id="line-numbers" aria-hidden="true"></div>
+              <div class="source">
+                <pre id="highlight" aria-hidden="true"></pre>
+                <textarea id="code" aria-label="File contents" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+              </div>
+            </div>
+            <div id="empty" class="editor-empty" hidden><span data-icon="code"></span><strong>No file selected</strong><span>Open a file from the explorer or add a new one.</span></div>
+          </div>
+        </div>
+        <div class="console">
+          <div class="console-header">
+            <button type="button" class="console-toggle" id="toggle-console" aria-expanded="true"><span data-icon="terminal"></span> Build log <span id="log-count" class="log-count">2</span></button>
+            <span class="form-spacer"></span><button type="button" class="button subtle small" id="check-project"><span data-icon="check"></span> Check files</button>
+            <button type="button" class="icon-button" id="clear-log" aria-label="Clear log" title="Clear log" data-icon="trash"></button>
+          </div>
+          <div class="console-body" id="log" role="log" aria-label="Build log"></div>
+        </div>
+        <div class="editor-status"><span><i class="status-dot"></i><span id="save-state">Saved locally</span></span><span id="editor-position">Ln 1, Col 1</span><span id="editor-language">Java</span><span>UTF-8</span></div>
+      </section>
+    </div>
+    <footer><span><span data-icon="cube"></span> ModMaker</span><span>Made for Minecraft Java Edition</span></footer>
+  </main>
+  <dialog id="guide">
+    <div class="dialog-heading"><h2>Workspace guide</h2><button class="icon-button" data-close aria-label="Close guide" data-icon="x"></button></div>
+    <p>Pick a platform, name your project, and describe what you want it to do. Open a file in the explorer to edit it. Edits are saved in this browser.</p>
+    <p>When AI is connected, select <strong>Generate update</strong> to send your current files and change request together. Starter mode creates a welcome-message project and supports updates with messages in quotes.</p>
+    <p><strong>Check files</strong> checks the project structure. To compile a JAR, export the ZIP, extract it, and run <code>gradle build</code> with JDK 21 and Gradle 8.12. Follow the exported README to install it.</p>
+    <p>To connect AI, set <code>OPENAI_API_KEY</code> on the server and restart it. Review generated code before running it.</p>
+  </dialog>
+  <dialog id="file-dialog">
+    <div class="dialog-heading"><h2>Add a file</h2><button class="icon-button" data-close aria-label="Close add file" data-icon="x"></button></div>
+    <form id="file-form"><label for="file-path">Relative file path</label><input id="file-path" required maxlength="220" placeholder="src/main/resources/config.yml"><p id="file-error" role="alert"></p><button class="button generate" type="submit">Add file</button></form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
